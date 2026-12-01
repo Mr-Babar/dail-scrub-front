@@ -1,0 +1,232 @@
+import { useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import Avatar from '../../components/Avatar/Avatar'
+import { RoleBadge, StatusBadge } from '../../components/Badge/Badge'
+import Button from '../../components/Button/Button'
+import Input from '../../components/Input/Input'
+import ConfirmDialog from '../../components/Modal/ConfirmDialog'
+import Page from '../../components/Page/Page'
+import Pagination from '../../components/Pagination/Pagination'
+import Select from '../../components/Select/Select'
+import Table from '../../components/Table/Table'
+import { branchSelected, selectSelectedBranchId } from '../../features/ui/uiSlice'
+import { useAuth } from '../../hooks/useAuth'
+import { useDebounce } from '../../hooks/useDebounce'
+import { useRole } from '../../hooks/useRole'
+import { useToast } from '../../hooks/useToast'
+import { useBranchOptions } from '../../queries/useBranches'
+import { useToggleUserActive, useUsers } from '../../queries/useUsers'
+import { formatDate } from '../../utils/formatDate'
+import { getErrorMessage } from '../../utils/errors'
+import { ROLE_OPTIONS, canManageRole } from '../../utils/roles'
+import UserFormModal from './UserFormModal'
+
+const PAGE_SIZE = 20
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'deactivated', label: 'Deactivated' },
+]
+
+export default function UsersPage() {
+  const dispatch = useDispatch()
+  const toast = useToast()
+  const { user: me } = useAuth()
+  const { role: myRole, isCompanyAdmin } = useRole()
+  const selectedBranchId = useSelector(selectSelectedBranchId)
+
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [formUser, setFormUser] = useState(undefined) // undefined = closed, null = create, object = edit
+  const [confirmUser, setConfirmUser] = useState(null)
+
+  const debouncedSearch = useDebounce(search)
+  const { data: branches = [] } = useBranchOptions({ enabled: isCompanyAdmin })
+  const toggleActive = useToggleUserActive()
+
+  const params = {
+    page,
+    page_size: PAGE_SIZE,
+    search: debouncedSearch.trim(),
+    role: roleFilter,
+    // Branch Head is already limited to his own branch by the server.
+    branch: isCompanyAdmin ? selectedBranchId : undefined,
+    is_deactivated: statusFilter === '' ? undefined : statusFilter === 'deactivated',
+    ordering: '-created_at',
+  }
+  const { data, isPending, isFetching, isError, error, refetch } = useUsers(params)
+
+  const branchFilterOptions = useMemo(
+    () => branches.map((b) => ({ value: b.id, label: b.name })),
+    [branches],
+  )
+
+  // Any filter change goes back to page 1.
+  const onSearch = (event) => {
+    setSearch(event.target.value)
+    setPage(1)
+  }
+  const onRole = (event) => {
+    setRoleFilter(event.target.value)
+    setPage(1)
+  }
+  const onStatus = (event) => {
+    setStatusFilter(event.target.value)
+    setPage(1)
+  }
+  const onBranch = (event) => {
+    dispatch(branchSelected(event.target.value))
+    setPage(1)
+  }
+
+  const handleToggle = async () => {
+    const target = confirmUser
+    try {
+      await toggleActive.mutateAsync({ id: target.id, deactivate: !target.is_deactivated })
+      toast.success(target.is_deactivated ? 'User activated.' : 'User deactivated.')
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setConfirmUser(null)
+    }
+  }
+
+  const columns = useMemo(
+    () => [
+      {
+        key: 'name',
+        header: 'Name',
+        render: (row) => (
+          <div className="cell-user">
+            <Avatar name={row.name} size="sm" />
+            <div>
+              <div className="cell-user__name">{row.name}</div>
+              <div className="cell-user__email">{row.email}</div>
+            </div>
+          </div>
+        ),
+      },
+      { key: 'role', header: 'Role', render: (row) => <RoleBadge role={row.role} /> },
+      { key: 'branch', header: 'Branch', render: (row) => row.branch?.name ?? 'All branches' },
+      {
+        key: 'status',
+        header: 'Status',
+        render: (row) => <StatusBadge active={!row.is_deactivated} />,
+      },
+      { key: 'created_at', header: 'Created', render: (row) => formatDate(row.created_at) },
+      {
+        key: 'actions',
+        header: <span className="sr-only">Actions</span>,
+        className: 'cell-actions',
+        render: (row) => {
+          // Cosmetic: hides buttons the server would reject anyway.
+          const canManage = row.id !== me?.id && canManageRole(myRole, row.role)
+          if (!canManage) return null
+          return (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => setFormUser(row)}>
+                Edit
+              </Button>
+              <Button
+                variant={row.is_deactivated ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => setConfirmUser(row)}
+              >
+                {row.is_deactivated ? 'Activate' : 'Deactivate'}
+              </Button>
+            </>
+          )
+        },
+      },
+    ],
+    [me?.id, myRole],
+  )
+
+  const closeForm = () => setFormUser(undefined)
+
+  return (
+    <Page
+      title="Users"
+      subtitle={isCompanyAdmin ? 'People in all branches.' : 'People in your branch.'}
+      actions={<Button onClick={() => setFormUser(null)}>Add user</Button>}
+    >
+      <div className="toolbar">
+        <Input
+          className="toolbar__search"
+          aria-label="Search users"
+          type="search"
+          placeholder="Search by name or email"
+          value={search}
+          onChange={onSearch}
+        />
+        <Select
+          aria-label="Filter by role"
+          placeholder="All roles"
+          options={ROLE_OPTIONS}
+          value={roleFilter}
+          onChange={onRole}
+        />
+        {isCompanyAdmin && (
+          <Select
+            aria-label="Filter by branch"
+            placeholder="All branches"
+            options={branchFilterOptions}
+            value={selectedBranchId ?? ''}
+            onChange={onBranch}
+          />
+        )}
+        <Select
+          aria-label="Filter by status"
+          placeholder="Any status"
+          options={STATUS_OPTIONS}
+          value={statusFilter}
+          onChange={onStatus}
+        />
+      </div>
+
+      {isError ? (
+        <div className="alert alert--error" role="alert">
+          {getErrorMessage(error)}{' '}
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : (
+        <>
+          <Table
+            caption="Users"
+            columns={columns}
+            rows={data?.results}
+            loading={isPending}
+            busy={isFetching && !isPending}
+            emptyMessage="No users match your filters."
+          />
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            count={data?.count ?? 0}
+            onPageChange={setPage}
+          />
+        </>
+      )}
+
+      {formUser !== undefined && <UserFormModal user={formUser} onClose={closeForm} />}
+
+      <ConfirmDialog
+        open={Boolean(confirmUser)}
+        title={confirmUser?.is_deactivated ? 'Activate user' : 'Deactivate user'}
+        message={
+          confirmUser?.is_deactivated
+            ? `${confirmUser?.name} will be able to sign in again.`
+            : `${confirmUser?.name} will be signed out and will not be able to sign in until you activate them again.`
+        }
+        confirmLabel={confirmUser?.is_deactivated ? 'Activate' : 'Deactivate'}
+        danger={!confirmUser?.is_deactivated}
+        loading={toggleActive.isPending}
+        onConfirm={handleToggle}
+        onCancel={() => setConfirmUser(null)}
+      />
+    </Page>
+  )
+}
