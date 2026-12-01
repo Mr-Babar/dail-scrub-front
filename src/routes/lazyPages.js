@@ -1,0 +1,10 @@
+import { lazy } from 'react'
+
+// Each page is its own JS chunk, loaded only when visited.
+export const LoginPage = lazy(() => import('../pages/Login'))
+export const DashboardPage = lazy(() => import('../pages/Dashboard'))
+export const UsersPage = lazy(() => import('../pages/Users/UsersPage'))
+export const BranchesPage = lazy(() => import('../pages/Branches/BranchesPage'))
+export const ChangePasswordPage = lazy(() => import('../pages/ChangePassword'))
+export const ForbiddenPage = lazy(() => import('../pages/Forbidden'))
+export const NotFoundPage = lazy(() => import('../pages/NotFound'))
