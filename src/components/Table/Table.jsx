@@ -1,6 +1,9 @@
+import { Fragment } from 'react'
 import Loader from '../Loader/Loader'
 
 // columns: [{key, header, render?(row), className?}]
+// Optional expandable rows: pass `isExpanded(row)` and `renderExpanded(row)`;
+// the expanded content is shown in a full-width row under the normal one.
 export default function Table({
   columns,
   rows = [],
@@ -9,6 +12,8 @@ export default function Table({
   busy = false, // refetching while old data is still shown
   emptyMessage = 'No records found.',
   caption,
+  isExpanded,
+  renderExpanded,
 }) {
   return (
     <div className={busy ? 'table-wrap table-wrap--busy' : 'table-wrap'}>
@@ -38,13 +43,20 @@ export default function Table({
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={row[rowKey]}>
-                {columns.map((column) => (
-                  <td key={column.key} className={column.className}>
-                    {column.render ? column.render(row) : row[column.key]}
-                  </td>
-                ))}
-              </tr>
+              <Fragment key={row[rowKey]}>
+                <tr>
+                  {columns.map((column) => (
+                    <td key={column.key} className={column.className}>
+                      {column.render ? column.render(row) : row[column.key]}
+                    </td>
+                  ))}
+                </tr>
+                {renderExpanded && isExpanded?.(row) && (
+                  <tr className="table__expanded">
+                    <td colSpan={columns.length}>{renderExpanded(row)}</td>
+                  </tr>
+                )}
+              </Fragment>
             ))
           )}
         </tbody>

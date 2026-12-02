@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { logout } from '../../features/auth/authThunks'
 import { useAuth } from '../../hooks/useAuth'
-import { getRoleLabel } from '../../utils/roles'
+import { getPositionLabel } from '../../utils/positions'
 import Avatar from '../Avatar/Avatar'
 
 export default function UserMenu() {
@@ -58,7 +58,7 @@ export default function UserMenu() {
           <div className="user-menu__profile">
             <strong>{user.name}</strong>
             <span>{user.email}</span>
-            <span className="user-menu__role">{getRoleLabel(user.role)}</span>
+            <span className="user-menu__role">{getPositionLabel(user.position)}</span>
           </div>
           <Link to="/change-password" className="user-menu__item" role="menuitem" onClick={close}>
             Change password

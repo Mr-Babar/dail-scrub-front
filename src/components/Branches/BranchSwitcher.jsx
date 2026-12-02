@@ -1,12 +1,12 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { branchSelected, selectSelectedBranchId } from '../../features/ui/uiSlice'
-import { useRole } from '../../hooks/useRole'
+import { usePosition } from '../../hooks/usePosition'
 import { useBranchOptions } from '../../queries/useBranches'
 import Select from '../Select/Select'
 
 // Company Admin only: choose which branch the lists show ("All branches" = no filter).
 export default function BranchSwitcher() {
-  const { isCompanyAdmin } = useRole()
+  const { isCompanyAdmin } = usePosition()
   const dispatch = useDispatch()
   const selectedBranchId = useSelector(selectSelectedBranchId)
   const { data: branches = [], isPending } = useBranchOptions({ enabled: isCompanyAdmin })

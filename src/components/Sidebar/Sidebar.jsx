@@ -2,14 +2,16 @@ import { memo } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { selectSidebarOpen, sidebarSet } from '../../features/ui/uiSlice'
-import { useRole } from '../../hooks/useRole'
-import { ROLES } from '../../utils/roles'
+import { hasAllPermissions, usePermissions } from '../../hooks/usePermission'
+import { PERMISSIONS } from '../../utils/permissions'
 
 const ICONS = {
   dashboard: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
   users:
     'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0',
   branches: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01',
+  roles: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4',
+  audit: 'M9 4h6M9 2h6v4H9zM6 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1M8 11h8M8 15h5',
 }
 
 function NavIcon({ name }) {
@@ -29,18 +31,21 @@ function NavIcon({ name }) {
   )
 }
 
+// Each item lists the permission it needs (none = everyone logged in).
 // Cosmetic only: the backend enforces who may call which API.
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true, roles: Object.values(ROLES) },
-  { to: '/users', label: 'Users', icon: 'users', roles: [ROLES.COMPANY_ADMIN, ROLES.BRANCH_HEAD] },
-  { to: '/branches', label: 'Branches', icon: 'branches', roles: [ROLES.COMPANY_ADMIN] },
+  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+  { to: '/users', label: 'Users', icon: 'users', permission: PERMISSIONS.USERS_VIEW },
+  { to: '/branches', label: 'Branches', icon: 'branches', permission: PERMISSIONS.BRANCHES_MANAGE },
+  { to: '/roles', label: 'Roles', icon: 'roles', permission: PERMISSIONS.ROLES_VIEW },
+  { to: '/audit', label: 'Audit log', icon: 'audit', permission: PERMISSIONS.AUDIT_VIEW },
 ]
 
 function Sidebar() {
   const dispatch = useDispatch()
   const open = useSelector(selectSidebarOpen)
-  const { role } = useRole()
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(role))
+  const permissions = usePermissions()
+  const items = NAV_ITEMS.filter((item) => hasAllPermissions(permissions, item.permission))
   const close = () => dispatch(sidebarSet(false))
 
   return (
