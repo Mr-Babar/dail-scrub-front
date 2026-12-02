@@ -4,6 +4,7 @@ import {
   selectAccessToken,
   sessionCleared,
   sessionEstablished,
+  userUpdated,
 } from '../features/auth/authSlice'
 import { toastAdded } from '../features/ui/uiSlice'
 import { queryClient } from '../queries/queryClient'
@@ -32,10 +33,21 @@ api.interceptors.request.use((config) => {
 // refresh calls would make the second one fail. Everybody shares ONE promise.
 let refreshPromise = null
 
+// Tabs share ONE refresh cookie. If two tabs refresh at the same moment, both send
+// the same token and the second looks like token theft to the server. The browser's
+// Web Locks API makes tabs take turns: the second tab waits, then sends the NEW
+// cookie. (The server also has a short grace window as a safety net.)
+const REFRESH_LOCK = 'dail-scrub-auth-refresh'
+const acrossTabs = (task) =>
+  typeof navigator !== 'undefined' && navigator.locks?.request
+    ? navigator.locks.request(REFRESH_LOCK, task)
+    : task()
+
 export function refreshSession() {
   if (!refreshPromise) {
-    refreshPromise = api
-      .post('/auth/refresh/', null, { headers: XHR_HEADERS, skipAuthRefresh: true })
+    refreshPromise = acrossTabs(() =>
+      api.post('/auth/refresh/', null, { headers: XHR_HEADERS, skipAuthRefresh: true }),
+    )
       .then((response) => response.data) // {access, user}
       .finally(() => {
         refreshPromise = null
@@ -43,6 +55,34 @@ export function refreshSession() {
   }
   return refreshPromise
 }
+
+// ---- Permission re-sync -----------------------------------------------------
+// Permissions can change while someone is logged in (an admin removes a
+// feature, edits a role). When the server answers 403 permission_denied, the
+// menus/buttons are out of date: reload /auth/me/ once so the UI catches up
+// without a logout. Single-flight + short cool-down = never a request storm.
+const RESYNC_COOLDOWN_MS = 5000
+let resyncPromise = null
+let lastResyncAt = 0
+
+export function resyncCurrentUser() {
+  if (resyncPromise) return resyncPromise
+  if (Date.now() - lastResyncAt < RESYNC_COOLDOWN_MS) return Promise.resolve()
+  resyncPromise = api
+    .get('/auth/me/', { skipPermissionResync: true })
+    .then(({ data }) => {
+      if (store.getState().auth.status === 'authenticated') store.dispatch(userUpdated(data))
+    })
+    .catch(() => {}) // a failed re-sync must never break the original request's error
+    .finally(() => {
+      lastResyncAt = Date.now()
+      resyncPromise = null
+    })
+  return resyncPromise
+}
+
+const isPermissionDenied = (error) =>
+  error.response?.status === 403 && error.response?.data?.error?.code === 'permission_denied'
 
 function endSession(message) {
   store.dispatch(sessionCleared())
@@ -55,6 +95,11 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config
     const status = error.response?.status
+
+    if (isPermissionDenied(error) && !original?.skipPermissionResync) {
+      resyncCurrentUser() // fire and forget; the caller still gets the 403
+      return Promise.reject(error)
+    }
 
     // Never refresh for login/refresh themselves, never loop, and only when we
     // actually had a session (an access token) that has now expired.
