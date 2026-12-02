@@ -709,6 +709,9 @@ a {
 .modal--md {
   max-width: 520px;
 }
+.modal--lg {
+  max-width: 720px;
+}
 .modal__header {
   display: flex;
   align-items: center;
@@ -793,6 +796,242 @@ a {
 }
 
 /* ==========================================================================
+   RBAC: helpers, roles, role chips, audit, dashboard
+   ========================================================================== */
+.text-muted {
+  color: var(--color-text-muted);
+}
+.text-small {
+  font-size: 12px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.section-title {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Tabs (Company roles / Branch roles) */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.tabs__tab {
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+.tabs__tab:hover {
+  color: var(--color-text);
+}
+.tabs__tab--active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+.tabs__tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* Role chips on users */
+.chip-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chip {
+  display: inline-block;
+  max-width: 180px;
+  padding: 1px 8px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--color-primary-soft);
+  border-radius: 999px;
+  color: var(--color-primary-hover);
+}
+.chip--more {
+  color: var(--color-text-muted);
+  background: #eef0f4;
+  cursor: help;
+}
+
+/* Roles page */
+.role-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.role-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+/* Permission checkboxes in the role form, grouped by category */
+.perm-groups {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.perm-group__title {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.perm-group__list,
+.check-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.check-list--compact {
+  gap: 8px;
+  margin-top: 6px;
+}
+.check-row,
+.check-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.check-row input,
+.check-card input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+.check-row small,
+.check-card small {
+  display: block;
+  color: var(--color-text-muted);
+}
+.check-row__name,
+.check-card__name {
+  display: block;
+  font-weight: 600;
+}
+.check-row--locked,
+.check-card--locked {
+  cursor: not-allowed;
+  background: #fafbfd;
+}
+.check-row--locked input,
+.check-card--locked input {
+  cursor: not-allowed;
+}
+.check-row__reason,
+.check-card__reason {
+  color: var(--color-danger-hover) !important;
+}
+.role-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* "What the user will be able to do" preview */
+.preview {
+  padding: 12px;
+  background: #fafbfd;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Expanded table row + audit details */
+.table__expanded td {
+  background: #fafbfd;
+}
+.audit-changes__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.audit-changes__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr;
+  gap: 12px;
+}
+.audit-changes__row dt {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.audit-changes__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.audit-changes__from {
+  color: var(--color-danger-hover);
+  text-decoration: line-through;
+}
+.audit-changes__to {
+  color: var(--color-success);
+  font-weight: 600;
+}
+.audit-changes__ip {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+/* Dashboard "What you can do" */
+.dashboard__section {
+  margin-top: 16px;
+}
+.capabilities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.capabilities__title {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.capabilities__list {
+  margin: 0;
+  padding-left: 18px;
+}
+.capabilities__source {
+  margin-bottom: 12px;
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 @media (max-width: 860px) {
@@ -821,6 +1060,10 @@ a {
   .branch-switcher {
     min-width: 140px;
   }
+  .audit-changes__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -830,4 +1073,24 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---- Route error page ---- */
+.route-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.route-error__details {
+  margin-top: 12px;
+  padding: 8px 10px;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
 }
