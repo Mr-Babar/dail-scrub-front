@@ -16,7 +16,17 @@ export const PERMISSIONS = Object.freeze({
   SCRUB_VOIP: 'scrub.voip',
   SCRUB_JOBS_VIEW: 'scrub.jobs.view',
   SCRUB_JOBS_DOWNLOAD: 'scrub.jobs.download',
+  BLA_BANK_VIEW: 'bla.bank.view',
+  BLA_BANK_DOWNLOAD: 'bla.bank.download',
+  BLA_USAGE_VIEW: 'bla.usage.view',
 })
+
+// Scrub feature permissions (one per checkbox). Having ANY of them opens the Scrub page.
+export const SCRUB_FEATURE_PERMISSIONS = Object.freeze([
+  PERMISSIONS.SCRUB_BLA,
+  PERMISSIONS.SCRUB_SUPPRESSION,
+  PERMISSIONS.SCRUB_VOIP,
+])
 
 export const CATEGORY_LABELS = Object.freeze({
   users: 'Users',
@@ -25,9 +35,10 @@ export const CATEGORY_LABELS = Object.freeze({
   audit: 'Audit',
   feature: 'Scrub features',
   scrub: 'Scrub jobs',
+  bla: 'BLA Data Bank',
 })
 
-const CATEGORY_ORDER = ['users', 'access', 'branches', 'audit', 'feature', 'scrub']
+const CATEGORY_ORDER = ['users', 'access', 'branches', 'audit', 'feature', 'scrub', 'bla']
 
 export const getCategoryLabel = (category) => CATEGORY_LABELS[category] ?? category
 
@@ -68,6 +79,10 @@ export const AUDIT_ACTION_LABELS = Object.freeze({
   'role.assigned': 'Role given',
   'role.unassigned': 'Role taken away',
   'role.permission_auto_removed': 'Permission removed automatically',
+  'scrub.job_started': 'Scrub job started',
+  'scrub.job_cancelled': 'Scrub job cancelled',
+  'scrub.result_downloaded': 'Scrub result downloaded',
+  'bla.bank_exported': 'Data Bank exported',
   'permission.granted': 'Feature given (old)',
   'permission.revoked': 'Feature removed (old)',
   'role_permission.granted': 'Role permission added (old)',
