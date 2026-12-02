@@ -1,23 +1,35 @@
 import { createBrowserRouter } from 'react-router-dom'
 import AuthLayout from '../layouts/AuthLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { ROLES } from '../utils/roles'
+import RouteError from '../pages/RouteError'
+import { PERMISSIONS } from '../utils/permissions'
 import {
+  AuditPage,
   BranchesPage,
   ChangePasswordPage,
   DashboardPage,
   ForbiddenPage,
   LoginPage,
   NotFoundPage,
+  RolesPage,
   UsersPage,
 } from './lazyPages'
 import GuestRoute from './GuestRoute'
+import PermissionRoute from './PermissionRoute'
 import ProtectedRoute from './ProtectedRoute'
-import RoleRoute from './RoleRoute'
 
+// One protected page = one permission. The backend checks the same codes.
+const guarded = (permission, path, element) => ({
+  element: <PermissionRoute permission={permission} />,
+  children: [{ path, element }],
+})
+
+// Every branch has an error page, so a failing page (or stale app files after a
+// deploy) never shows React Router's raw developer screen.
 export const router = createBrowserRouter([
   {
     element: <GuestRoute />,
+    errorElement: <RouteError />,
     children: [
       {
         element: <AuthLayout />,
@@ -27,6 +39,7 @@ export const router = createBrowserRouter([
   },
   {
     element: <ProtectedRoute />,
+    errorElement: <RouteError />,
     children: [
       {
         element: <DashboardLayout />,
@@ -34,14 +47,10 @@ export const router = createBrowserRouter([
           { path: '/', element: <DashboardPage /> },
           { path: '/change-password', element: <ChangePasswordPage /> },
           { path: '/forbidden', element: <ForbiddenPage /> },
-          {
-            element: <RoleRoute allow={[ROLES.COMPANY_ADMIN, ROLES.BRANCH_HEAD]} />,
-            children: [{ path: '/users', element: <UsersPage /> }],
-          },
-          {
-            element: <RoleRoute allow={[ROLES.COMPANY_ADMIN]} />,
-            children: [{ path: '/branches', element: <BranchesPage /> }],
-          },
+          guarded(PERMISSIONS.USERS_VIEW, '/users', <UsersPage />),
+          guarded(PERMISSIONS.BRANCHES_MANAGE, '/branches', <BranchesPage />),
+          guarded(PERMISSIONS.ROLES_VIEW, '/roles', <RolesPage />),
+          guarded(PERMISSIONS.AUDIT_VIEW, '/audit', <AuditPage />),
           { path: '*', element: <NotFoundPage /> },
         ],
       },
