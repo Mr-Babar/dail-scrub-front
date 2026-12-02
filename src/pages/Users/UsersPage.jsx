@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import Avatar from '../../components/Avatar/Avatar'
-import { RoleBadge, StatusBadge } from '../../components/Badge/Badge'
+import { PositionBadge, RoleChips, StatusBadge } from '../../components/Badge/Badge'
 import Button from '../../components/Button/Button'
+import Can from '../../components/Can/Can'
 import Input from '../../components/Input/Input'
 import ConfirmDialog from '../../components/Modal/ConfirmDialog'
 import Page from '../../components/Page/Page'
@@ -10,16 +11,17 @@ import Pagination from '../../components/Pagination/Pagination'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
 import { branchSelected, selectSelectedBranchId } from '../../features/ui/uiSlice'
-import { useAuth } from '../../hooks/useAuth'
 import { useDebounce } from '../../hooks/useDebounce'
-import { useRole } from '../../hooks/useRole'
+import { usePosition } from '../../hooks/usePosition'
 import { useToast } from '../../hooks/useToast'
 import { useBranchOptions } from '../../queries/useBranches'
 import { useToggleUserActive, useUsers } from '../../queries/useUsers'
 import { formatDate } from '../../utils/formatDate'
 import { getErrorMessage } from '../../utils/errors'
-import { ROLE_OPTIONS, canManageRole } from '../../utils/roles'
+import { PERMISSIONS } from '../../utils/permissions'
+import { POSITION_OPTIONS } from '../../utils/positions'
 import UserFormModal from './UserFormModal'
+import UserRolesModal from './UserRolesModal'
 
 const PAGE_SIZE = 20
 const STATUS_OPTIONS = [
@@ -30,16 +32,17 @@ const STATUS_OPTIONS = [
 export default function UsersPage() {
   const dispatch = useDispatch()
   const toast = useToast()
-  const { user: me } = useAuth()
-  const { role: myRole, isCompanyAdmin } = useRole()
+  // Position is used only for branch scope (Company Admin sees every branch).
+  const { isCompanyAdmin } = usePosition()
   const selectedBranchId = useSelector(selectSelectedBranchId)
 
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [roleFilter, setRoleFilter] = useState('')
+  const [positionFilter, setPositionFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [formUser, setFormUser] = useState(undefined) // undefined = closed, null = create, object = edit
   const [confirmUser, setConfirmUser] = useState(null)
+  const [rolesUser, setRolesUser] = useState(null)
 
   const debouncedSearch = useDebounce(search)
   const { data: branches = [] } = useBranchOptions({ enabled: isCompanyAdmin })
@@ -49,7 +52,7 @@ export default function UsersPage() {
     page,
     page_size: PAGE_SIZE,
     search: debouncedSearch.trim(),
-    role: roleFilter,
+    position: positionFilter,
     // Branch Head is already limited to his own branch by the server.
     branch: isCompanyAdmin ? selectedBranchId : undefined,
     is_deactivated: statusFilter === '' ? undefined : statusFilter === 'deactivated',
@@ -67,8 +70,8 @@ export default function UsersPage() {
     setSearch(event.target.value)
     setPage(1)
   }
-  const onRole = (event) => {
-    setRoleFilter(event.target.value)
+  const onPosition = (event) => {
+    setPositionFilter(event.target.value)
     setPage(1)
   }
   const onStatus = (event) => {
@@ -107,7 +110,8 @@ export default function UsersPage() {
           </div>
         ),
       },
-      { key: 'role', header: 'Role', render: (row) => <RoleBadge role={row.role} /> },
+      { key: 'position', header: 'Position', render: (row) => <PositionBadge position={row.position} /> },
+      { key: 'roles', header: 'Roles', render: (row) => <RoleChips roles={row.roles} /> },
       { key: 'branch', header: 'Branch', render: (row) => row.branch?.name ?? 'All branches' },
       {
         key: 'status',
@@ -120,27 +124,37 @@ export default function UsersPage() {
         header: <span className="sr-only">Actions</span>,
         className: 'cell-actions',
         render: (row) => {
-          // Cosmetic: hides buttons the server would reject anyway.
-          const canManage = row.id !== me?.id && canManageRole(myRole, row.role)
-          if (!canManage) return null
+          // `abilities` is calculated by the server for the logged-in user, so the
+          // frontend never re-implements the rules. Hiding is still only cosmetic.
+          const abilities = row.abilities ?? {}
+          if (!abilities.edit && !abilities.deactivate && !abilities.manage_roles) return null
           return (
             <>
-              <Button variant="ghost" size="sm" onClick={() => setFormUser(row)}>
-                Edit
-              </Button>
-              <Button
-                variant={row.is_deactivated ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setConfirmUser(row)}
-              >
-                {row.is_deactivated ? 'Activate' : 'Deactivate'}
-              </Button>
+              {abilities.edit && (
+                <Button variant="ghost" size="sm" onClick={() => setFormUser(row)}>
+                  Edit
+                </Button>
+              )}
+              {abilities.manage_roles && (
+                <Button variant="ghost" size="sm" onClick={() => setRolesUser(row)}>
+                  Roles
+                </Button>
+              )}
+              {abilities.deactivate && (
+                <Button
+                  variant={row.is_deactivated ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setConfirmUser(row)}
+                >
+                  {row.is_deactivated ? 'Activate' : 'Deactivate'}
+                </Button>
+              )}
             </>
           )
         },
       },
     ],
-    [me?.id, myRole],
+    [],
   )
 
   const closeForm = () => setFormUser(undefined)
@@ -149,7 +163,11 @@ export default function UsersPage() {
     <Page
       title="Users"
       subtitle={isCompanyAdmin ? 'People in all branches.' : 'People in your branch.'}
-      actions={<Button onClick={() => setFormUser(null)}>Add user</Button>}
+      actions={
+        <Can permission={PERMISSIONS.USERS_CREATE}>
+          <Button onClick={() => setFormUser(null)}>Add user</Button>
+        </Can>
+      }
     >
       <div className="toolbar">
         <Input
@@ -161,11 +179,11 @@ export default function UsersPage() {
           onChange={onSearch}
         />
         <Select
-          aria-label="Filter by role"
-          placeholder="All roles"
-          options={ROLE_OPTIONS}
-          value={roleFilter}
-          onChange={onRole}
+          aria-label="Filter by position"
+          placeholder="All positions"
+          options={POSITION_OPTIONS}
+          value={positionFilter}
+          onChange={onPosition}
         />
         {isCompanyAdmin && (
           <Select
@@ -212,6 +230,7 @@ export default function UsersPage() {
       )}
 
       {formUser !== undefined && <UserFormModal user={formUser} onClose={closeForm} />}
+      {rolesUser && <UserRolesModal user={rolesUser} onClose={() => setRolesUser(null)} />}
 
       <ConfirmDialog
         open={Boolean(confirmUser)}
