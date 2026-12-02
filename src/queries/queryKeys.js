@@ -10,4 +10,20 @@ export const queryKeys = {
     list: (params) => ['branches', 'list', params],
     options: ['branches', 'options'],
   },
+  rbac: {
+    all: ['rbac'],
+    catalog: ['rbac', 'catalog'],
+    roles: {
+      all: ['rbac', 'roles'],
+      list: (params) => ['rbac', 'roles', 'list', params],
+    },
+    userRoles: {
+      all: ['rbac', 'userRoles'],
+      detail: (userId) => ['rbac', 'userRoles', userId],
+    },
+  },
+  audit: {
+    all: ['audit'],
+    list: (params) => ['audit', 'list', params],
+  },
 }
