@@ -2,16 +2,21 @@ import { createBrowserRouter } from 'react-router-dom'
 import AuthLayout from '../layouts/AuthLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import RouteError from '../pages/RouteError'
-import { PERMISSIONS } from '../utils/permissions'
+import { PERMISSIONS, SCRUB_FEATURE_PERMISSIONS } from '../utils/permissions'
 import {
   AuditPage,
+  BlaUsagePage,
   BranchesPage,
+  DataBankPage,
   ChangePasswordPage,
   DashboardPage,
   ForbiddenPage,
   LoginPage,
   NotFoundPage,
   RolesPage,
+  ScrubJobDetailPage,
+  ScrubJobsPage,
+  ScrubPage,
   UsersPage,
 } from './lazyPages'
 import GuestRoute from './GuestRoute'
@@ -51,6 +56,14 @@ export const router = createBrowserRouter([
           guarded(PERMISSIONS.BRANCHES_MANAGE, '/branches', <BranchesPage />),
           guarded(PERMISSIONS.ROLES_VIEW, '/roles', <RolesPage />),
           guarded(PERMISSIONS.AUDIT_VIEW, '/audit', <AuditPage />),
+          {
+            element: <PermissionRoute anyOf={SCRUB_FEATURE_PERMISSIONS} />,
+            children: [{ path: '/scrub', element: <ScrubPage /> }],
+          },
+          guarded(PERMISSIONS.SCRUB_JOBS_VIEW, '/scrub/jobs', <ScrubJobsPage />),
+          guarded(PERMISSIONS.SCRUB_JOBS_VIEW, '/scrub/jobs/:jobId', <ScrubJobDetailPage />),
+          guarded(PERMISSIONS.BLA_BANK_VIEW, '/bla/bank', <DataBankPage />),
+          guarded(PERMISSIONS.BLA_USAGE_VIEW, '/bla/usage', <BlaUsagePage />),
           { path: '*', element: <NotFoundPage /> },
         ],
       },
