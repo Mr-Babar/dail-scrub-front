@@ -2,9 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/mars-logo-black.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dail Scrub</title>
+    <script>
+      // Last known brand (saved by the app): right name, icon and color on the very first paint.
+      try {
+        var brand = JSON.parse(localStorage.getItem('company-brand') || 'null')
+        if (brand && brand.company_name) document.title = brand.company_name
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
