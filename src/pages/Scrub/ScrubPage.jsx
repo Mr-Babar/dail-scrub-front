@@ -5,7 +5,6 @@ import Input from '../../components/Input/Input'
 import Loader from '../../components/Loader/Loader'
 import Page from '../../components/Page/Page'
 import { FeatureChecks, ProgressBar, ResultBadge, WorkBranchSelect } from '../../components/Scrub/ScrubParts'
-import { usePermission } from '../../hooks/usePermission'
 import { useToast } from '../../hooks/useToast'
 import {
   useCheckSingle,
@@ -15,7 +14,6 @@ import {
 } from '../../queries/useScrub'
 import { getErrorMessage, getFieldErrors, normalizeError } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
-import { PERMISSIONS } from '../../utils/permissions'
 import { useWorkBranch } from '../../hooks/useWorkBranch'
 import { defaultFeatureSet, formatBytes } from '../../utils/scrub'
 
@@ -294,18 +292,15 @@ const TABS = [
 
 export default function ScrubPage() {
   const [tab, setTab] = useState('single')
-  const canSeeJobs = usePermission(PERMISSIONS.SCRUB_JOBS_VIEW)
   const navigate = useNavigate()
   return (
     <Page
       title="Scrub"
       subtitle="Check one number now, or upload a file to check many numbers in the background."
       actions={
-        canSeeJobs && (
-          <Button variant="secondary" onClick={() => navigate('/scrub/jobs')}>
-            Scrub jobs
-          </Button>
-        )
+        <Button variant="secondary" onClick={() => navigate('/scrub/jobs')}>
+          Scrub jobs
+        </Button>
       }
     >
       <div className="tabs" role="tablist">

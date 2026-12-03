@@ -8,9 +8,11 @@ import { JobStatusBadge, ProgressBar } from '../../components/Scrub/ScrubParts'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
 import { selectSelectedBranchId } from '../../features/ui/uiSlice'
+import { usePermission } from '../../hooks/usePermission'
 import { RUNNING_STATUSES, useScrubJobs } from '../../queries/useScrub'
 import { getErrorMessage } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
+import { PERMISSIONS } from '../../utils/permissions'
 import { formatCount } from '../../utils/scrub'
 
 const PAGE_SIZE = 20
@@ -29,6 +31,7 @@ const TYPE_OPTIONS = [
 
 export default function JobsPage() {
   const branch = useSelector(selectSelectedBranchId) // Company Admin top-bar choice
+  const seesBranch = usePermission(PERMISSIONS.SCRUB_JOBS_VIEW)
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState({ status: '', type: '' })
   const { data, isPending, isFetching, isError, error, refetch } = useScrubJobs({
@@ -87,7 +90,14 @@ export default function JobsPage() {
   )
 
   return (
-    <Page title="Scrub jobs" subtitle="Every single search and file scan of your branch. Results can be downloaded for 7 days.">
+    <Page
+      title="Scrub jobs"
+      subtitle={
+        seesBranch
+          ? 'Every single search and file scan of your branch. Results are kept for 7 days.'
+          : 'Your single searches and file scans. Results are kept for 7 days.'
+      }
+    >
       <div className="toolbar">
         <Select aria-label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} />
         <Select aria-label="Type" placeholder="All types" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter('type')} />
