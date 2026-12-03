@@ -2,7 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import AuthLayout from '../layouts/AuthLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import RouteError from '../pages/RouteError'
-import { PERMISSIONS, SCRUB_FEATURE_PERMISSIONS } from '../utils/permissions'
+import { PERMISSIONS, SCRUB_FEATURE_PERMISSIONS, SCRUB_JOBS_ACCESS } from '../utils/permissions'
 import {
   AuditPage,
   BlaUsagePage,
@@ -60,8 +60,13 @@ export const router = createBrowserRouter([
             element: <PermissionRoute anyOf={SCRUB_FEATURE_PERMISSIONS} />,
             children: [{ path: '/scrub', element: <ScrubPage /> }],
           },
-          guarded(PERMISSIONS.SCRUB_JOBS_VIEW, '/scrub/jobs', <ScrubJobsPage />),
-          guarded(PERMISSIONS.SCRUB_JOBS_VIEW, '/scrub/jobs/:jobId', <ScrubJobDetailPage />),
+          {
+            element: <PermissionRoute anyOf={SCRUB_JOBS_ACCESS} />,
+            children: [
+              { path: '/scrub/jobs', element: <ScrubJobsPage /> },
+              { path: '/scrub/jobs/:jobId', element: <ScrubJobDetailPage /> },
+            ],
+          },
           guarded(PERMISSIONS.BLA_BANK_VIEW, '/bla/bank', <DataBankPage />),
           guarded(PERMISSIONS.BLA_USAGE_VIEW, '/bla/usage', <BlaUsagePage />),
           { path: '*', element: <NotFoundPage /> },
