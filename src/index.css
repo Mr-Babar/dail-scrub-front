@@ -1235,3 +1235,37 @@ a {
 .btn--md {
   text-decoration: none;
 }
+.exports {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.exports__list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.exports__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.exports__info {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.exports__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
