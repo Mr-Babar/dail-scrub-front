@@ -6,7 +6,7 @@ import Button from '../../components/Button/Button'
 import Can from '../../components/Can/Can'
 import Input from '../../components/Input/Input'
 import ConfirmDialog from '../../components/Modal/ConfirmDialog'
-import Page from '../../components/Page/Page'
+import Page, { PageCard } from '../../components/Page/Page'
 import Pagination from '../../components/Pagination/Pagination'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
@@ -161,7 +161,9 @@ export default function UsersPage() {
 
   return (
     <Page
+      section="Administration"
       title="Users"
+      count={data?.count}
       subtitle={isCompanyAdmin ? 'People in all branches.' : 'People in your branch.'}
       actions={
         <Can permission={PERMISSIONS.USERS_CREATE}>
@@ -169,65 +171,68 @@ export default function UsersPage() {
         </Can>
       }
     >
-      <div className="toolbar">
-        <Input
-          className="toolbar__search"
-          aria-label="Search users"
-          type="search"
-          placeholder="Search by name or email"
-          value={search}
-          onChange={onSearch}
-        />
-        <Select
-          aria-label="Filter by position"
-          placeholder="All positions"
-          options={POSITION_OPTIONS}
-          value={positionFilter}
-          onChange={onPosition}
-        />
-        {isCompanyAdmin && (
+      <PageCard>
+        <div className="toolbar">
+          <Input
+            className="toolbar__search"
+            aria-label="Search users"
+            type="search"
+            placeholder="Search by name or email"
+            value={search}
+            onChange={onSearch}
+          />
           <Select
-            aria-label="Filter by branch"
-            placeholder="All branches"
-            options={branchFilterOptions}
-            value={selectedBranchId ?? ''}
-            onChange={onBranch}
+            aria-label="Filter by position"
+            placeholder="All positions"
+            options={POSITION_OPTIONS}
+            value={positionFilter}
+            onChange={onPosition}
           />
-        )}
-        <Select
-          aria-label="Filter by status"
-          placeholder="Any status"
-          options={STATUS_OPTIONS}
-          value={statusFilter}
-          onChange={onStatus}
-        />
-      </div>
-
-      {isError ? (
-        <div className="alert alert--error" role="alert">
-          {getErrorMessage(error)}{' '}
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Retry
-          </Button>
+          {isCompanyAdmin && (
+            <Select
+              aria-label="Filter by branch"
+              placeholder="All branches"
+              options={branchFilterOptions}
+              value={selectedBranchId ?? ''}
+              onChange={onBranch}
+            />
+          )}
+          <Select
+            aria-label="Filter by status"
+            placeholder="Any status"
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={onStatus}
+          />
         </div>
-      ) : (
-        <>
-          <Table
-            caption="Users"
-            columns={columns}
-            rows={data?.results}
-            loading={isPending}
-            busy={isFetching && !isPending}
-            emptyMessage="No users match your filters."
-          />
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            count={data?.count ?? 0}
-            onPageChange={setPage}
-          />
-        </>
-      )}
+
+        {isError ? (
+          <div className="alert alert--error" role="alert">
+            {getErrorMessage(error)}{' '}
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table
+              caption="Users"
+              columns={columns}
+              rows={data?.results}
+              loading={isPending}
+              busy={isFetching && !isPending}
+              emptyMessage="No users match your filters."
+            />
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              count={data?.count ?? 0}
+              onPageChange={setPage}
+              noun="users"
+            />
+          </>
+        )}
+      </PageCard>
 
       {formUser !== undefined && <UserFormModal user={formUser} onClose={closeForm} />}
       {rolesUser && <UserRolesModal user={rolesUser} onClose={() => setRolesUser(null)} />}

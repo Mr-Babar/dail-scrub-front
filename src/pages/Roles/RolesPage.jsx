@@ -4,7 +4,7 @@ import Button from '../../components/Button/Button'
 import Can from '../../components/Can/Can'
 import Input from '../../components/Input/Input'
 import ConfirmDialog from '../../components/Modal/ConfirmDialog'
-import Page from '../../components/Page/Page'
+import Page, { PageCard } from '../../components/Page/Page'
 import Pagination from '../../components/Pagination/Pagination'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
@@ -102,7 +102,7 @@ export default function RolesPage() {
             <div className="role-name">
               <strong>{row.name}</strong>
               {row.is_system && (
-                <Badge tone="purple" title="Standard role: can be edited, never deleted">
+                <Badge tone="blue" title="Standard role: can be edited, never deleted">
                   Standard
                 </Badge>
               )}
@@ -160,7 +160,9 @@ export default function RolesPage() {
 
   return (
     <Page
+      section="Administration"
       title="Roles"
+      count={data?.count}
       subtitle={subtitle}
       actions={
         <Can permission={PERMISSIONS.ROLES_MANAGE}>
@@ -168,79 +170,82 @@ export default function RolesPage() {
         </Can>
       }
     >
-      {isCompanyAdmin && (
-        <div className="tabs" role="tablist" aria-label="Role type">
-          {TABS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.value}
-              className={tab === item.value ? 'tabs__tab tabs__tab--active' : 'tabs__tab'}
-              onClick={() => changeTab(item.value)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="toolbar">
-        <Input
-          className="toolbar__search"
-          aria-label="Search roles"
-          type="search"
-          placeholder="Search by name"
-          value={search}
-          onChange={onFilter(setSearch)}
-        />
-        {activeTab === 'company' && (
-          <Select
-            aria-label="Filter by position"
-            placeholder="Any position"
-            options={ROLE_POSITION_OPTIONS}
-            value={positionFilter}
-            onChange={onFilter(setPositionFilter)}
-          />
+      <PageCard>
+        {isCompanyAdmin && (
+          <div className="tabs" role="tablist" aria-label="Role type">
+            {TABS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.value}
+                className={tab === item.value ? 'tabs__tab tabs__tab--active' : 'tabs__tab'}
+                onClick={() => changeTab(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         )}
-        {activeTab === 'branch' && isCompanyAdmin && (
-          <Select
-            aria-label="Filter by branch"
-            placeholder="All branches"
-            options={branchOptions}
-            value={branchFilter}
-            onChange={onFilter(setBranchFilter)}
-          />
-        )}
-      </div>
 
-      {isError ? (
-        <div className="alert alert--error" role="alert">
-          {getErrorMessage(error)}{' '}
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Retry
-          </Button>
+        <div className="toolbar">
+          <Input
+            className="toolbar__search"
+            aria-label="Search roles"
+            type="search"
+            placeholder="Search by name"
+            value={search}
+            onChange={onFilter(setSearch)}
+          />
+          {activeTab === 'company' && (
+            <Select
+              aria-label="Filter by position"
+              placeholder="Any position"
+              options={ROLE_POSITION_OPTIONS}
+              value={positionFilter}
+              onChange={onFilter(setPositionFilter)}
+            />
+          )}
+          {activeTab === 'branch' && isCompanyAdmin && (
+            <Select
+              aria-label="Filter by branch"
+              placeholder="All branches"
+              options={branchOptions}
+              value={branchFilter}
+              onChange={onFilter(setBranchFilter)}
+            />
+          )}
         </div>
-      ) : (
-        <>
-          <Table
-            caption={activeTab === 'company' ? 'Company roles' : 'Branch roles'}
-            columns={columns}
-            rows={data?.results}
-            loading={isPending}
-            busy={isFetching && !isPending}
-            emptyMessage={
-              activeTab === 'company' ? 'No company roles found.' : 'No branch roles yet.'
-            }
-          />
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            count={data?.count ?? 0}
-            onPageChange={setPage}
-          />
-        </>
-      )}
+
+        {isError ? (
+          <div className="alert alert--error" role="alert">
+            {getErrorMessage(error)}{' '}
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table
+              caption={activeTab === 'company' ? 'Company roles' : 'Branch roles'}
+              columns={columns}
+              rows={data?.results}
+              loading={isPending}
+              busy={isFetching && !isPending}
+              emptyMessage={
+                activeTab === 'company' ? 'No company roles found.' : 'No branch roles yet.'
+              }
+            />
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              count={data?.count ?? 0}
+              onPageChange={setPage}
+              noun="roles"
+            />
+          </>
+        )}
+      </PageCard>
 
       {form !== undefined && (
         <RoleFormModal

@@ -82,6 +82,7 @@ export default function JobDetailPage() {
 
   return (
     <Page
+      section="Scrub jobs"
       title={job.type === 'file' ? job.file?.original_name ?? 'File scrub' : 'Single number check'}
       subtitle={`Started ${formatDateTime(job.created_at)} by ${job.created_by?.name} · ${job.branch?.name}`}
       actions={

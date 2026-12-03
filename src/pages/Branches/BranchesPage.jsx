@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { StatusBadge } from '../../components/Badge/Badge'
 import Button from '../../components/Button/Button'
 import Input from '../../components/Input/Input'
-import Page from '../../components/Page/Page'
+import Page, { PageCard } from '../../components/Page/Page'
 import Pagination from '../../components/Pagination/Pagination'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
@@ -59,59 +59,64 @@ export default function BranchesPage() {
 
   return (
     <Page
+      section="Administration"
       title="Branches"
+      count={data?.count}
       subtitle="Every branch has its own users and its own data."
       actions={<Button onClick={() => setFormBranch(null)}>Add branch</Button>}
     >
-      <div className="toolbar">
-        <Input
-          className="toolbar__search"
-          aria-label="Search branches"
-          type="search"
-          placeholder="Search by name"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            setPage(1)
-          }}
-        />
-        <Select
-          aria-label="Filter by status"
-          placeholder="Any status"
-          options={STATUS_OPTIONS}
-          value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value)
-            setPage(1)
-          }}
-        />
-      </div>
-
-      {isError ? (
-        <div className="alert alert--error" role="alert">
-          {getErrorMessage(error)}{' '}
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Retry
-          </Button>
+      <PageCard>
+        <div className="toolbar">
+          <Input
+            className="toolbar__search"
+            aria-label="Search branches"
+            type="search"
+            placeholder="Search by name"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setPage(1)
+            }}
+          />
+          <Select
+            aria-label="Filter by status"
+            placeholder="Any status"
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value)
+              setPage(1)
+            }}
+          />
         </div>
-      ) : (
-        <>
-          <Table
-            caption="Branches"
-            columns={columns}
-            rows={data?.results}
-            loading={isPending}
-            busy={isFetching && !isPending}
-            emptyMessage="No branches found."
-          />
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            count={data?.count ?? 0}
-            onPageChange={setPage}
-          />
-        </>
-      )}
+
+        {isError ? (
+          <div className="alert alert--error" role="alert">
+            {getErrorMessage(error)}{' '}
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table
+              caption="Branches"
+              columns={columns}
+              rows={data?.results}
+              loading={isPending}
+              busy={isFetching && !isPending}
+              emptyMessage="No branches found."
+            />
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              count={data?.count ?? 0}
+              onPageChange={setPage}
+              noun="branches"
+            />
+          </>
+        )}
+      </PageCard>
 
       {formBranch !== undefined && (
         <BranchFormModal branch={formBranch} onClose={() => setFormBranch(undefined)} />

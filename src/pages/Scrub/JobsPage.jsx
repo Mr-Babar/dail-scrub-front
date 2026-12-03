@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import Button from '../../components/Button/Button'
-import Page from '../../components/Page/Page'
+import Page, { PageCard } from '../../components/Page/Page'
 import Pagination from '../../components/Pagination/Pagination'
 import { JobStatusBadge, ProgressBar } from '../../components/Scrub/ScrubParts'
 import Select from '../../components/Select/Select'
@@ -91,37 +91,41 @@ export default function JobsPage() {
 
   return (
     <Page
+      section="Scrubbing"
       title="Scrub jobs"
+      count={data?.count}
       subtitle={
         seesBranch
           ? 'Every single search and file scan of your branch. Results are kept for 7 days.'
           : 'Your single searches and file scans. Results are kept for 7 days.'
       }
     >
-      <div className="toolbar">
-        <Select aria-label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} />
-        <Select aria-label="Type" placeholder="All types" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter('type')} />
-      </div>
-      {isError ? (
-        <div className="alert alert--error" role="alert">
-          {getErrorMessage(error)}{' '}
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Retry
-          </Button>
+      <PageCard>
+        <div className="toolbar">
+          <Select aria-label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} />
+          <Select aria-label="Type" placeholder="All types" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter('type')} />
         </div>
-      ) : (
-        <>
-          <Table
-            caption="Scrub jobs"
-            columns={columns}
-            rows={data?.results}
-            loading={isPending}
-            busy={isFetching && !isPending}
-            emptyMessage="No scrub jobs yet."
-          />
-          <Pagination page={page} pageSize={PAGE_SIZE} count={data?.count ?? 0} onPageChange={setPage} />
-        </>
-      )}
+        {isError ? (
+          <div className="alert alert--error" role="alert">
+            {getErrorMessage(error)}{' '}
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table
+              caption="Scrub jobs"
+              columns={columns}
+              rows={data?.results}
+              loading={isPending}
+              busy={isFetching && !isPending}
+              emptyMessage="No scrub jobs yet."
+            />
+            <Pagination page={page} pageSize={PAGE_SIZE} count={data?.count ?? 0} onPageChange={setPage} noun="jobs" />
+          </>
+        )}
+      </PageCard>
     </Page>
   )
 }

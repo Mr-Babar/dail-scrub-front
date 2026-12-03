@@ -295,6 +295,7 @@ export default function ScrubPage() {
   const navigate = useNavigate()
   return (
     <Page
+      section="Scrubbing"
       title="Scrub"
       subtitle="Check one number now, or upload a file to check many numbers in the background."
       actions={

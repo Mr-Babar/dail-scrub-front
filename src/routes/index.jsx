@@ -7,6 +7,7 @@ import {
   AuditPage,
   BlaUsagePage,
   BranchesPage,
+  CompanySettingsPage,
   DataBankPage,
   ChangePasswordPage,
   DashboardPage,
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           guarded(PERMISSIONS.BRANCHES_MANAGE, '/branches', <BranchesPage />),
           guarded(PERMISSIONS.ROLES_VIEW, '/roles', <RolesPage />),
           guarded(PERMISSIONS.AUDIT_VIEW, '/audit', <AuditPage />),
+          guarded(PERMISSIONS.COMPANY_MANAGE, '/settings/company', <CompanySettingsPage />),
           {
             element: <PermissionRoute anyOf={SCRUB_FEATURE_PERMISSIONS} />,
             children: [{ path: '/scrub', element: <ScrubPage /> }],
