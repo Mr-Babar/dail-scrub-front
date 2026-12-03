@@ -41,5 +41,6 @@ export const queryKeys = {
     summary: (params) => ['bla', 'summary', params],
     areaCodes: (params) => ['bla', 'areaCodes', params],
     usage: (params) => ['bla', 'usage', params],
+    exports: ['bla', 'exports'],
   },
 }
