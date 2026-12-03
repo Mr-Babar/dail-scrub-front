@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { selectSidebarOpen, sidebarSet } from '../../features/ui/uiSlice'
 import { hasAllPermissions, usePermissions } from '../../hooks/usePermission'
-import { PERMISSIONS, SCRUB_FEATURE_PERMISSIONS } from '../../utils/permissions'
+import { PERMISSIONS, SCRUB_FEATURE_PERMISSIONS, SCRUB_JOBS_ACCESS } from '../../utils/permissions'
 
 const ICONS = {
   dashboard: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
@@ -44,7 +44,7 @@ const NAV_ITEMS = [
   { to: '/roles', label: 'Roles', icon: 'roles', permission: PERMISSIONS.ROLES_VIEW },
   { to: '/audit', label: 'Audit log', icon: 'audit', permission: PERMISSIONS.AUDIT_VIEW },
   { to: '/scrub', label: 'Scrub', icon: 'scrub', anyOf: SCRUB_FEATURE_PERMISSIONS, end: true },
-  { to: '/scrub/jobs', label: 'Scrub jobs', icon: 'jobs', permission: PERMISSIONS.SCRUB_JOBS_VIEW },
+  { to: '/scrub/jobs', label: 'Scrub jobs', icon: 'jobs', anyOf: SCRUB_JOBS_ACCESS },
   { to: '/bla/bank', label: 'Data Bank', icon: 'bank', permission: PERMISSIONS.BLA_BANK_VIEW },
   { to: '/bla/usage', label: 'BLA API usage', icon: 'usage', permission: PERMISSIONS.BLA_USAGE_VIEW },
 ]
