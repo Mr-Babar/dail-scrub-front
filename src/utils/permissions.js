@@ -28,6 +28,9 @@ export const SCRUB_FEATURE_PERMISSIONS = Object.freeze([
   PERMISSIONS.SCRUB_VOIP,
 ])
 
+// Scrub jobs page: anyone who can scrub sees their OWN jobs; scrub.jobs.view = whole branch.
+export const SCRUB_JOBS_ACCESS = Object.freeze([...SCRUB_FEATURE_PERMISSIONS, PERMISSIONS.SCRUB_JOBS_VIEW])
+
 export const CATEGORY_LABELS = Object.freeze({
   users: 'Users',
   access: 'Roles & access',
