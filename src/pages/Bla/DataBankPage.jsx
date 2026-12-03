@@ -11,11 +11,12 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { usePermission } from '../../hooks/usePermission'
 import { usePosition } from '../../hooks/usePosition'
 import { useToast } from '../../hooks/useToast'
-import { useAreaCodes, useBankDownload, useBankPage, useBankSummary } from '../../queries/useBla'
+import { useAreaCodes, useBankPage, useBankSummary, useCreateExport } from '../../queries/useBla'
 import { getErrorMessage } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
 import { PERMISSIONS } from '../../utils/permissions'
 import { formatCount } from '../../utils/scrub'
+import ExportsPanel from './ExportsPanel'
 
 const LIMIT = 50
 const STATUS_OPTIONS = [
@@ -49,7 +50,7 @@ export default function DataBankPage() {
   const { data, isPending, isFetching, isError, error, refetch } = useBankPage(listParams)
   const { data: summary } = useBankSummary(scope)
   const { data: areas = [] } = useAreaCodes({ branch })
-  const exportBank = useBankDownload()
+  const exportBank = useCreateExport()
 
   const areaOptions = useMemo(
     () => areas.map((a) => ({ value: a.area_code, label: `${a.area_code} (${formatCount(a.total)})` })),
@@ -69,7 +70,10 @@ export default function DataBankPage() {
         status: filters.status || undefined,
         area_codes: filters.area_code ? [filters.area_code] : [],
       },
-      { onError: (err) => toast.error(getErrorMessage(err)) },
+      {
+        onSuccess: () => toast.success('Your file is being prepared. It appears under "My exports" when ready.'),
+        onError: (err) => toast.error(getErrorMessage(err)),
+      },
     )
 
   const scopeLabel = isCompanyAdmin ? (branch ? 'this branch' : 'the whole company') : 'your branch'
@@ -80,8 +84,13 @@ export default function DataBankPage() {
       subtitle={`Every number ${scopeLabel} has checked with BLA, with its latest status. Never deleted.`}
       actions={
         canDownload && (
-          <Button variant="secondary" onClick={doExport} loading={exportBank.isPending}>
-            Download CSV
+          <Button
+            variant="secondary"
+            onClick={doExport}
+            loading={exportBank.isPending}
+            title="Builds a CSV with the current status and area code filters"
+          >
+            Export CSV
           </Button>
         )
       }
@@ -100,6 +109,8 @@ export default function DataBankPage() {
           <p className="card__value">{formatCount(summary?.flagged)}</p>
         </article>
       </div>
+
+      {canDownload && <ExportsPanel />}
 
       <div className="toolbar">
         <Input
