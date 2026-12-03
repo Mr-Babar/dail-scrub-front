@@ -15,8 +15,19 @@ export const listAreaCodes = async (params, signal) => {
   return data // [{area_code, total, clean, flagged}]
 }
 
-export const createBankDownloadLink = async (payload) => {
-  const { data } = await api.post('/bla/bank/download-link/', payload)
+// Data Bank CSV is built in the background, then downloaded with a one-time link.
+export const listExports = async (signal) => {
+  const { data } = await api.get('/bla/bank/exports/', { params: { page_size: 10 }, signal })
+  return data // {count, results: [export]}
+}
+
+export const createExport = async (payload) => {
+  const { data } = await api.post('/bla/bank/exports/', payload)
+  return data
+}
+
+export const createExportDownloadLink = async (id) => {
+  const { data } = await api.post(`/bla/bank/exports/${id}/download-link/`)
   return data // {url, expires_in}
 }
 
