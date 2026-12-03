@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import Button from '../../components/Button/Button'
-import Page from '../../components/Page/Page'
+import Page, { PageCard } from '../../components/Page/Page'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
 import { selectSelectedBranchId } from '../../features/ui/uiSlice'
@@ -30,7 +30,7 @@ export default function UsagePage() {
   const { data, isPending, isFetching, isError, error, refetch } = useBlaUsage({ days, branch })
 
   return (
-    <Page title="BLA API usage" subtitle="Paid Blacklist Alliance API calls. Numbers found in the database cost nothing and are not counted here.">
+    <Page section="Blacklist Alliance" title="BLA API usage" subtitle="Paid Blacklist Alliance API calls. Numbers found in the database cost nothing and are not counted here.">
       <div className="toolbar">
         <Select aria-label="Period" options={DAY_OPTIONS} value={days} onChange={(event) => setDays(event.target.value)} />
       </div>
@@ -56,15 +56,17 @@ export default function UsagePage() {
           </Button>
         </div>
       ) : (
-        <Table
-          caption="API usage per day"
-          columns={COLUMNS}
-          rows={data?.per_day}
-          rowKey="day"
-          loading={isPending}
-          busy={isFetching && !isPending}
-          emptyMessage="No API calls in this period."
-        />
+        <PageCard>
+          <Table
+            caption="API usage per day"
+            columns={COLUMNS}
+            rows={data?.per_day}
+            rowKey="day"
+            loading={isPending}
+            busy={isFetching && !isPending}
+            emptyMessage="No API calls in this period."
+          />
+        </PageCard>
       )}
     </Page>
   )

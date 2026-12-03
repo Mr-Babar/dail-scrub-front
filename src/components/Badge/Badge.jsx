@@ -9,7 +9,7 @@ export default function Badge({ tone = 'neutral', children, title }) {
 }
 
 const POSITION_TONES = {
-  [POSITIONS.COMPANY_ADMIN]: 'purple',
+  [POSITIONS.COMPANY_ADMIN]: 'brand',
   [POSITIONS.BRANCH_HEAD]: 'blue',
   [POSITIONS.EMPLOYEE]: 'neutral',
 }

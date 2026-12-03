@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Button from '../../components/Button/Button'
 import Input from '../../components/Input/Input'
-import Page from '../../components/Page/Page'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import Page, { PageCard } from '../../components/Page/Page'
 import { ResultBadge } from '../../components/Scrub/ScrubParts'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
@@ -80,6 +81,7 @@ export default function DataBankPage() {
 
   return (
     <Page
+      section="Blacklist Alliance"
       title="Data Bank"
       subtitle={`Every number ${scopeLabel} has checked with BLA, with its latest status. Never deleted.`}
       actions={
@@ -112,58 +114,67 @@ export default function DataBankPage() {
 
       {canDownload && <ExportsPanel />}
 
-      <div className="toolbar">
-        <Input
-          className="toolbar__search"
-          aria-label="Search number"
-          inputMode="numeric"
-          placeholder="Number or its first digits"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            resetPages()
-          }}
-        />
-        <Select aria-label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} />
-        <Select aria-label="Area code" placeholder="All area codes" options={areaOptions} value={filters.area_code} onChange={setFilter('area_code')} />
-      </div>
-
-      {isError ? (
-        <div className="alert alert--error" role="alert">
-          {getErrorMessage(error)}{' '}
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Retry
-          </Button>
-        </div>
-      ) : (
-        <>
-          <Table
-            caption="Data Bank"
-            columns={COLUMNS}
-            rows={data?.results}
-            rowKey="phone"
-            loading={isPending}
-            busy={isFetching && !isPending}
-            emptyMessage="No numbers yet."
+      <PageCard>
+        <div className="toolbar">
+          <Input
+            className="toolbar__search"
+            aria-label="Search number"
+            inputMode="numeric"
+            placeholder="Number or its first digits"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              resetPages()
+            }}
           />
-          <nav className="pagination" aria-label="Pages">
-            <p className="pagination__info">Page {cursors.length}</p>
-            <div className="pagination__buttons">
-              <Button variant="secondary" size="sm" disabled={cursors.length <= 1} onClick={() => setCursors((c) => c.slice(0, -1))}>
-                Previous
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!data?.next_after || isFetching}
-                onClick={() => setCursors((c) => [...c, data.next_after])}
-              >
-                Next
-              </Button>
-            </div>
-          </nav>
-        </>
-      )}
+          <Select aria-label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} />
+          <Select aria-label="Area code" placeholder="All area codes" options={areaOptions} value={filters.area_code} onChange={setFilter('area_code')} />
+        </div>
+
+        {isError ? (
+          <div className="alert alert--error" role="alert">
+            {getErrorMessage(error)}{' '}
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table
+              caption="Data Bank"
+              columns={COLUMNS}
+              rows={data?.results}
+              rowKey="phone"
+              loading={isPending}
+              busy={isFetching && !isPending}
+              emptyMessage="No numbers yet."
+            />
+            <nav className="pagination" aria-label="Pages">
+              <p className="pagination__info">Page {cursors.length}</p>
+              <div className="pagination__buttons">
+                <button
+                  type="button"
+                  className="pagination__arrow"
+                  aria-label="Previous page"
+                  disabled={cursors.length <= 1}
+                  onClick={() => setCursors((c) => c.slice(0, -1))}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="pagination__arrow"
+                  aria-label="Next page"
+                  disabled={!data?.next_after || isFetching}
+                  onClick={() => setCursors((c) => [...c, data.next_after])}
+                >
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              </div>
+            </nav>
+          </>
+        )}
+      </PageCard>
     </Page>
   )
 }

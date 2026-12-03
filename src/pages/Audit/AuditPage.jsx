@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import Badge from '../../components/Badge/Badge'
 import Button from '../../components/Button/Button'
 import Input from '../../components/Input/Input'
-import Page from '../../components/Page/Page'
+import Page, { PageCard } from '../../components/Page/Page'
 import Pagination from '../../components/Pagination/Pagination'
 import Select from '../../components/Select/Select'
 import Table from '../../components/Table/Table'
@@ -129,75 +129,78 @@ export default function AuditPage() {
   )
 
   return (
-    <Page title="Audit log" subtitle="Every change to users, branches, roles and features. Records cannot be edited.">
-      <div className="toolbar">
-        <Select
-          aria-label="Filter by action"
-          placeholder="All actions"
-          options={AUDIT_ACTION_OPTIONS}
-          value={filters.action}
-          onChange={setFilter('action')}
-        />
-        {isCompanyAdmin && (
+    <Page section="Administration" title="Audit log" subtitle="Every change to users, branches, roles and features. Records cannot be edited.">
+      <PageCard>
+        <div className="toolbar">
           <Select
-            aria-label="Filter by branch"
-            placeholder="All branches"
-            options={branchOptions}
-            value={filters.branch}
-            onChange={setFilter('branch')}
+            aria-label="Filter by action"
+            placeholder="All actions"
+            options={AUDIT_ACTION_OPTIONS}
+            value={filters.action}
+            onChange={setFilter('action')}
           />
-        )}
-        <Input
-          aria-label="From date"
-          type="date"
-          value={filters.date_from}
-          max={filters.date_to || undefined}
-          onChange={setFilter('date_from')}
-        />
-        <Input
-          aria-label="To date"
-          type="date"
-          value={filters.date_to}
-          min={filters.date_from || undefined}
-          onChange={setFilter('date_to')}
-          error={dateError}
-        />
-        {hasFilters && (
-          <Button variant="ghost" onClick={clearFilters}>
-            Clear filters
-          </Button>
-        )}
-      </div>
-
-      {isError ? (
-        <div className="alert alert--error" role="alert">
-          {getErrorMessage(error)}{' '}
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Retry
-          </Button>
+          {isCompanyAdmin && (
+            <Select
+              aria-label="Filter by branch"
+              placeholder="All branches"
+              options={branchOptions}
+              value={filters.branch}
+              onChange={setFilter('branch')}
+            />
+          )}
+          <Input
+            aria-label="From date"
+            type="date"
+            value={filters.date_from}
+            max={filters.date_to || undefined}
+            onChange={setFilter('date_from')}
+          />
+          <Input
+            aria-label="To date"
+            type="date"
+            value={filters.date_to}
+            min={filters.date_from || undefined}
+            onChange={setFilter('date_to')}
+            error={dateError}
+          />
+          {hasFilters && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          )}
         </div>
-      ) : (
-        <>
-          <Table
-            caption="Audit log"
-            columns={columns}
-            rows={data?.results}
-            loading={isPending}
-            busy={isFetching && !isPending}
-            emptyMessage={hasFilters ? 'No records match your filters.' : 'No changes recorded yet.'}
-            isExpanded={(row) => expanded.has(row.id)}
-            renderExpanded={(row) => (
-              <AuditChanges changes={row.changes} permissionNames={permissionNames} ip={row.ip} />
-            )}
-          />
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            count={data?.count ?? 0}
-            onPageChange={setPage}
-          />
-        </>
-      )}
+
+        {isError ? (
+          <div className="alert alert--error" role="alert">
+            {getErrorMessage(error)}{' '}
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table
+              caption="Audit log"
+              columns={columns}
+              rows={data?.results}
+              loading={isPending}
+              busy={isFetching && !isPending}
+              emptyMessage={hasFilters ? 'No records match your filters.' : 'No changes recorded yet.'}
+              isExpanded={(row) => expanded.has(row.id)}
+              renderExpanded={(row) => (
+                <AuditChanges changes={row.changes} permissionNames={permissionNames} ip={row.ip} />
+              )}
+            />
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              count={data?.count ?? 0}
+              onPageChange={setPage}
+              noun="records"
+            />
+          </>
+        )}
+      </PageCard>
     </Page>
   )
 }

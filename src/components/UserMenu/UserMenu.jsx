@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
+import { KeyRound, LayoutDashboard, LogOut } from 'lucide-react'
 import { logout } from '../../features/auth/authThunks'
 import { useAuth } from '../../hooks/useAuth'
 import { getPositionLabel } from '../../utils/positions'
 import Avatar from '../Avatar/Avatar'
 
+/**
+ * Avatar-triggered account menu: the top bar shows only the bubble; name,
+ * email, position and sign-out live in the card it opens.
+ */
 export default function UserMenu() {
   const { user } = useAuth()
   const dispatch = useDispatch()
@@ -48,30 +53,43 @@ export default function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
+        aria-label={`Account: ${user.name}`}
+        title={user.name}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar name={user.name} size="sm" />
-        <span className="user-menu__name">{user.name}</span>
+        <Avatar name={user.name} size="md" />
       </button>
       {open && (
         <div className="user-menu__dropdown" id={menuId} role="menu">
+          <div className="user-menu__band" aria-hidden="true" />
           <div className="user-menu__profile">
-            <strong>{user.name}</strong>
-            <span>{user.email}</span>
+            <Avatar name={user.name} size="xl" />
+            <p className="user-menu__name">{user.name}</p>
+            <p className="user-menu__email">{user.email}</p>
             <span className="user-menu__role">{getPositionLabel(user.position)}</span>
           </div>
-          <Link to="/change-password" className="user-menu__item" role="menuitem" onClick={close}>
-            Change password
-          </Link>
-          <button
-            type="button"
-            className="user-menu__item user-menu__item--danger"
-            role="menuitem"
-            onClick={handleLogout}
-            disabled={loggingOut}
-          >
-            {loggingOut ? 'Signing out…' : 'Log out'}
-          </button>
+          <nav className="user-menu__nav">
+            <Link to="/" className="user-menu__item" role="menuitem" onClick={close}>
+              <LayoutDashboard strokeWidth={1.75} aria-hidden="true" />
+              Dashboard
+            </Link>
+            <Link to="/change-password" className="user-menu__item" role="menuitem" onClick={close}>
+              <KeyRound strokeWidth={1.75} aria-hidden="true" />
+              Change password
+            </Link>
+          </nav>
+          <div className="user-menu__footer">
+            <button
+              type="button"
+              className="user-menu__signout"
+              role="menuitem"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              <LogOut strokeWidth={2} aria-hidden="true" />
+              {loggingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
         </div>
       )}
     </div>

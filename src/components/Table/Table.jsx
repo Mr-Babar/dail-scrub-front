@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import Loader from '../Loader/Loader'
 
 // columns: [{key, header, render?(row), className?}]
@@ -15,8 +15,17 @@ export default function Table({
   isExpanded,
   renderExpanded,
 }) {
+  const wrapRef = useRef(null)
+  // On list pages the table scrolls inside its card. Different rows (next page,
+  // new search or filter) start at the top; a background refresh of the same
+  // page (same first row) keeps the reader where they were.
+  const firstKey = rows?.[0]?.[rowKey]
+  useEffect(() => {
+    if (wrapRef.current) wrapRef.current.scrollTop = 0
+  }, [firstKey])
+
   return (
-    <div className={busy ? 'table-wrap table-wrap--busy' : 'table-wrap'}>
+    <div ref={wrapRef} className={busy ? 'table-wrap table-wrap--busy' : 'table-wrap'}>
       <table className="table">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>

@@ -1,10 +1,13 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export default function Modal({ open, title, onClose, children, footer, size = 'md' }) {
+// `icon` (a lucide component) draws a lavender tile beside the title and
+// `subtitle` a line under it, as in the Mail Platform's dialogs.
+export default function Modal({ open, title, subtitle, icon: Icon, onClose, children, footer, size = 'md' }) {
   const dialogRef = useRef(null)
   const onCloseRef = useRef(onClose)
   const titleId = useId()
@@ -74,14 +77,24 @@ export default function Modal({ open, title, onClose, children, footer, size = '
         tabIndex={-1}
       >
         <header className="modal__header">
-          <h2 id={titleId} className="modal__title">
-            {title}
-          </h2>
-          <button type="button" className="modal__close" aria-label="Close dialog" onClick={onClose}>
-            ×
-          </button>
+          {Icon && (
+            <span className="modal__icon" aria-hidden="true">
+              <Icon strokeWidth={1.75} />
+            </span>
+          )}
+          <div className="modal__heading">
+            <h2 id={titleId} className="modal__title">
+              {title}
+            </h2>
+            {subtitle && <p className="modal__subtitle">{subtitle}</p>}
+          </div>
+          {onClose && (
+            <button type="button" className="modal__close" aria-label="Close dialog" onClick={onClose}>
+              <X aria-hidden="true" />
+            </button>
+          )}
         </header>
-        <div className="modal__body">{children}</div>
+        <div className="modal__body thin-scrollbar">{children}</div>
         {footer && <footer className="modal__footer">{footer}</footer>}
       </div>
     </div>,

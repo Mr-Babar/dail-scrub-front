@@ -1,94 +1,140 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import {
+  BarChart3,
+  Building2,
+  Database,
+  History,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  ScanSearch,
+  Settings,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
+import Brand from '../Brand/Brand'
+import { logout } from '../../features/auth/authThunks'
 import { selectSidebarOpen, sidebarSet } from '../../features/ui/uiSlice'
 import { hasAllPermissions, usePermissions } from '../../hooks/usePermission'
 import { PERMISSIONS, SCRUB_FEATURE_PERMISSIONS, SCRUB_JOBS_ACCESS } from '../../utils/permissions'
 
-const ICONS = {
-  dashboard: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
-  users:
-    'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0',
-  branches: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01',
-  roles: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4',
-  audit: 'M9 4h6M9 2h6v4H9zM6 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1M8 11h8M8 15h5',
-  scrub: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5M8 11l2 2 4-4',
-  jobs: 'M4 6h16M4 12h16M4 18h10M18 16l2 2 3-4',
-  bank: 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
-  usage: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-}
-
-function NavIcon({ name }) {
-  return (
-    <svg
-      className="sidebar__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={ICONS[name]} />
-    </svg>
-  )
-}
-
-// Each item lists the permission it needs (none = everyone logged in).
-// Cosmetic only: the backend enforces who may call which API.
-const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
-  { to: '/users', label: 'Users', icon: 'users', permission: PERMISSIONS.USERS_VIEW },
-  { to: '/branches', label: 'Branches', icon: 'branches', permission: PERMISSIONS.BRANCHES_MANAGE },
-  { to: '/roles', label: 'Roles', icon: 'roles', permission: PERMISSIONS.ROLES_VIEW },
-  { to: '/audit', label: 'Audit log', icon: 'audit', permission: PERMISSIONS.AUDIT_VIEW },
-  { to: '/scrub', label: 'Scrub', icon: 'scrub', anyOf: SCRUB_FEATURE_PERMISSIONS, end: true },
-  { to: '/scrub/jobs', label: 'Scrub jobs', icon: 'jobs', anyOf: SCRUB_JOBS_ACCESS },
-  { to: '/bla/bank', label: 'Data Bank', icon: 'bank', permission: PERMISSIONS.BLA_BANK_VIEW },
-  { to: '/bla/usage', label: 'BLA API usage', icon: 'usage', permission: PERMISSIONS.BLA_USAGE_VIEW },
+// Sections and their links. Each link lists the permission it needs (none =
+// everyone logged in). Cosmetic only: the backend enforces who may call which API.
+const NAV_SECTIONS = [
+  {
+    title: 'Overview',
+    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+  },
+  {
+    title: 'Scrubbing',
+    items: [
+      { to: '/scrub', label: 'Scrub', icon: ScanSearch, anyOf: SCRUB_FEATURE_PERMISSIONS, end: true },
+      { to: '/scrub/jobs', label: 'Scrub jobs', icon: ListChecks, anyOf: SCRUB_JOBS_ACCESS },
+    ],
+  },
+  {
+    title: 'Blacklist Alliance',
+    items: [
+      { to: '/bla/bank', label: 'Data Bank', icon: Database, permission: PERMISSIONS.BLA_BANK_VIEW },
+      { to: '/bla/usage', label: 'BLA API usage', icon: BarChart3, permission: PERMISSIONS.BLA_USAGE_VIEW },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
+      { to: '/users', label: 'Users', icon: Users, permission: PERMISSIONS.USERS_VIEW },
+      { to: '/branches', label: 'Branches', icon: Building2, permission: PERMISSIONS.BRANCHES_MANAGE },
+      { to: '/roles', label: 'Roles', icon: ShieldCheck, permission: PERMISSIONS.ROLES_VIEW },
+      { to: '/audit', label: 'Audit log', icon: History, permission: PERMISSIONS.AUDIT_VIEW },
+      { to: '/settings/company', label: 'Company settings', icon: Settings, permission: PERMISSIONS.COMPANY_MANAGE },
+    ],
+  },
 ]
 
 const visible = (permissions, item) =>
   hasAllPermissions(permissions, item.permission) &&
   (!item.anyOf || item.anyOf.some((code) => permissions.has(code)))
 
-function Sidebar() {
+const linkClass = ({ isActive }) =>
+  isActive ? 'sidebar__link sidebar__link--active' : 'sidebar__link'
+
+/**
+ * The white sidebar card. `collapsed` shrinks it to a 64px icon rail; the
+ * section headings and labels fade but stay mounted, so links do not jump
+ * while the width animates.
+ */
+function Sidebar({ collapsed = false, onMouseEnter, onMouseLeave }) {
   const dispatch = useDispatch()
   const open = useSelector(selectSidebarOpen)
   const permissions = usePermissions()
-  const items = NAV_ITEMS.filter((item) => visible(permissions, item))
+  const [signingOut, setSigningOut] = useState(false)
   const close = () => dispatch(sidebarSet(false))
+  // The mobile drawer is always shown at full width.
+  const isCollapsed = collapsed && !open
+
+  const sections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => visible(permissions, item)),
+  })).filter((section) => section.items.length > 0)
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    await dispatch(logout())
+    // ProtectedRoute redirects to /login once the session is cleared.
+  }
+
+  const classes = ['sidebar', isCollapsed && 'sidebar--collapsed', open && 'sidebar--open']
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <>
       {open && <div className="sidebar-backdrop" onClick={close} aria-hidden="true" />}
-      <aside className={open ? 'sidebar sidebar--open' : 'sidebar'} aria-label="Main navigation">
-        <div className="sidebar__brand">
-          <span className="sidebar__logo" aria-hidden="true">
-            DS
-          </span>
-          <span className="sidebar__name">Dail Scrub</span>
-        </div>
-        <nav>
-          <ul className="sidebar__list">
-            {items.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  onClick={close}
-                  className={({ isActive }) =>
-                    isActive ? 'sidebar__link sidebar__link--active' : 'sidebar__link'
-                  }
-                >
-                  <NavIcon name={item.icon} />
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+      <aside
+        className={classes}
+        aria-label="Main navigation"
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
+        <Brand collapsed={isCollapsed} />
+        <nav className="sidebar__nav thin-scrollbar">
+          {sections.map((section) => (
+            <div key={section.title}>
+              <p className="sidebar__section" aria-hidden={isCollapsed}>
+                {section.title}
+              </p>
+              <ul className="sidebar__list">
+                {section.items.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.to}>
+                      <NavLink to={item.to} end={item.end} onClick={close} title={item.label} className={linkClass}>
+                        <span className="sidebar__slot">
+                          <Icon className="sidebar__icon" strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className="sidebar__label">{item.label}</span>
+                      </NavLink>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
+        <button
+          type="button"
+          className="sidebar__signout"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          title="Sign out"
+        >
+          <span className="sidebar__slot">
+            <LogOut className="sidebar__icon" strokeWidth={2} aria-hidden="true" />
+          </span>
+          <span className="sidebar__label">{signingOut ? 'Signing out…' : 'Sign Out'}</span>
+        </button>
       </aside>
     </>
   )
