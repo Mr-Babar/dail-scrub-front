@@ -19,6 +19,7 @@ export const PERMISSIONS = Object.freeze({
   BLA_BANK_VIEW: 'bla.bank.view',
   BLA_BANK_DOWNLOAD: 'bla.bank.download',
   BLA_USAGE_VIEW: 'bla.usage.view',
+  COMPANY_MANAGE: 'company.manage',
 })
 
 // Scrub feature permissions (one per checkbox). Having ANY of them opens the Scrub page.
@@ -39,9 +40,10 @@ export const CATEGORY_LABELS = Object.freeze({
   feature: 'Scrub features',
   scrub: 'Scrub jobs',
   bla: 'BLA Data Bank',
+  company: 'Company',
 })
 
-const CATEGORY_ORDER = ['users', 'access', 'branches', 'audit', 'feature', 'scrub', 'bla']
+const CATEGORY_ORDER = ['users', 'access', 'branches', 'audit', 'feature', 'scrub', 'bla', 'company']
 
 export const getCategoryLabel = (category) => CATEGORY_LABELS[category] ?? category
 
@@ -86,6 +88,7 @@ export const AUDIT_ACTION_LABELS = Object.freeze({
   'scrub.job_cancelled': 'Scrub job cancelled',
   'scrub.result_downloaded': 'Scrub result downloaded',
   'bla.bank_exported': 'Data Bank exported',
+  'company.settings_updated': 'Company settings changed',
   'permission.granted': 'Feature given (old)',
   'permission.revoked': 'Feature removed (old)',
   'role_permission.granted': 'Role permission added (old)',

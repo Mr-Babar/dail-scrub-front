@@ -1,5 +1,7 @@
 // One place for every query key, so invalidation is precise and typo-free.
 export const queryKeys = {
+  config: ['config'],
+  companySettings: ['companySettings'],
   users: {
     all: ['users'],
     list: (params) => ['users', 'list', params],
