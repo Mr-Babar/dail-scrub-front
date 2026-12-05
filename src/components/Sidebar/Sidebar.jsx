@@ -32,14 +32,13 @@ const NAV_SECTIONS = [
     items: [
       { to: '/scrub', label: 'Scrub', icon: ScanSearch, anyOf: SCRUB_FEATURE_PERMISSIONS, end: true },
       { to: '/scrub/jobs', label: 'Scrub jobs', icon: ListChecks, anyOf: SCRUB_JOBS_ACCESS },
+      // BLA + TCPA usage (one tab each)
+      { to: '/bla/usage', label: 'API usage', icon: BarChart3, permission: PERMISSIONS.BLA_USAGE_VIEW },
     ],
   },
   {
     title: 'Blacklist Alliance',
-    items: [
-      { to: '/bla/bank', label: 'Data Bank', icon: Database, permission: PERMISSIONS.BLA_BANK_VIEW },
-      { to: '/bla/usage', label: 'BLA API usage', icon: BarChart3, permission: PERMISSIONS.BLA_USAGE_VIEW },
-    ],
+    items: [{ to: '/bla/bank', label: 'Data Bank', icon: Database, permission: PERMISSIONS.BLA_BANK_VIEW }],
   },
   {
     title: 'Administration',
