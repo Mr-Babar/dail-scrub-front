@@ -2497,6 +2497,28 @@ button.workspace__card:hover:not(:disabled) {
 .result__list dd {
   margin: 0;
   font-weight: 600;
+  text-align: right;
+}
+.result__name {
+  margin: 4px 0 0;
+}
+.result__check {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--slate-200);
+}
+.result__check-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+.result__checked {
+  margin-top: 12px;
 }
 .job-head {
   display: grid;
