@@ -62,11 +62,12 @@ export function useExportDownload() {
   })
 }
 
-export function useBlaUsage(params) {
+export function useBlaUsage(params, options = {}) {
   const cleaned = cleanParams(params)
   return useQuery({
     queryKey: queryKeys.bla.usage(cleaned),
     queryFn: ({ signal }) => blaApi.getUsage(cleaned, signal),
     placeholderData: keepPreviousData,
+    ...options,
   })
 }

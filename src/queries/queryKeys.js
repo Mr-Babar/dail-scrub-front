@@ -45,4 +45,8 @@ export const queryKeys = {
     usage: (params) => ['bla', 'usage', params],
     exports: ['bla', 'exports'],
   },
+  tcpa: {
+    all: ['tcpa'],
+    usage: (params) => ['tcpa', 'usage', params],
+  },
 }
