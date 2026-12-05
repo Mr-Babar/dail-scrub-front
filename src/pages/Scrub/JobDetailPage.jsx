@@ -13,7 +13,7 @@ import { RUNNING_STATUSES, useCancelScrubJob, useJobDownload, useScrubJob } from
 import { getErrorMessage } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
 import { PERMISSIONS } from '../../utils/permissions'
-import { formatCount } from '../../utils/scrub'
+import { featureLabel, formatCount } from '../../utils/scrub'
 
 const DOWNLOADS = [
   { type: 'clean', label: 'Good numbers', field: 'clean_count' },
@@ -102,7 +102,7 @@ export default function JobDetailPage() {
         <div className="job-head__row">
           <JobStatusBadge status={job.status} />
           {job.phone_column_name && <span className="text-muted">Column: {job.phone_column_name}</span>}
-          <span className="text-muted">Checks: {job.features.join(', ').toUpperCase()}</span>
+          <span className="text-muted">Checks: {job.features.map(featureLabel).join(', ')}</span>
         </div>
         {job.type === 'file' && (running || job.status === 'cancelled') && (
           <ProgressBar value={job.progress} label="Job progress" />
@@ -136,7 +136,7 @@ export default function JobDetailPage() {
         <Stat label="Bad" value={job.flagged_count} tone="red" />
         <Stat label="Errors" value={job.error_count} />
         {hasCost && <Stat label="From database (free)" value={job.from_cache_count} />}
-        {hasCost && <Stat label="From BLA API (paid)" value={job.from_api_count} />}
+        {hasCost && <Stat label="From API (paid)" value={job.from_api_count} />}
       </div>
 
       {canDownload && (

@@ -15,10 +15,51 @@ import {
 import { getErrorMessage, getFieldErrors, normalizeError } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
 import { useWorkBranch } from '../../hooks/useWorkBranch'
-import { defaultFeatureSet, formatBytes } from '../../utils/scrub'
+import { defaultFeatureSet, featureLabel, formatBytes } from '../../utils/scrub'
 
 const MAX_MB = 100
 const ACCEPT = '.csv,.xlsx'
+
+// What each check shows in the single-number result, in this order. Empty values are hidden,
+// except the reason ("—" = no reason).
+const CHECK_FIELDS = {
+  bla: [
+    { key: 'reason', label: 'Reason', always: true },
+    { key: 'country', label: 'Country' },
+  ],
+}
+const DEFAULT_FIELDS = [{ key: 'reason', label: 'Reason', always: true }] // TCPA: status + reason only
+const PAID_SOURCE = { bla: 'BLA API (paid)', tcpa: 'TCPA API (paid)' }
+
+function CheckResult({ code, check }) {
+  const fields = CHECK_FIELDS[code] ?? DEFAULT_FIELDS
+  return (
+    <div className="result__check">
+      <h3 className="result__check-title">
+        {featureLabel(code)}
+        <ResultBadge status={check.status} />
+      </h3>
+      <dl className="result__list">
+        {fields.map(({ key, label, always }) => {
+          const value = check[key]
+          if (!always && (value === undefined || value === null || value === '')) return null
+          return (
+            <div key={key}>
+              <dt>{label}</dt>
+              <dd>{value || '—'}</dd>
+            </div>
+          )
+        })}
+        {typeof check.from_database === 'boolean' && (
+          <div>
+            <dt>Answer from</dt>
+            <dd>{check.from_database ? 'Database (free)' : (PAID_SOURCE[code] ?? 'API (paid)')}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  )
+}
 
 function guessPhoneColumn(columns) {
   const byName = columns.findIndex((name) => /phone|mobile|number|cell|tel/i.test(name))
@@ -36,18 +77,26 @@ function useFeatureSelection() {
 function SingleCheck() {
   const { features, isPending, value, setValue } = useFeatureSelection()
   const [phone, setPhone] = useState('')
+  const [contactName, setContactName] = useState('')
   const [chosenBranch, setChosenBranch] = useState('')
   const { needsBranch, branch } = useWorkBranch(chosenBranch)
   const check = useCheckSingle()
   const fieldErrors = check.isError ? getFieldErrors(check.error) : {}
   const errorCode = check.isError ? normalizeError(check.error).code : null
+  // TCPA Litigator can search by number, or by name + number (the name goes to TCPA).
+  const tcpaTicked = value.has('tcpa')
+  const name = contactName.trim()
 
   const submit = (event) => {
     event.preventDefault()
-    check.mutate({ phone, features: [...value], ...(needsBranch ? { branch } : {}) })
+    check.mutate({
+      phone,
+      features: [...value],
+      ...(needsBranch ? { branch } : {}),
+      ...(tcpaTicked && name ? { contact_name: name } : {}),
+    })
   }
   const result = check.data?.result
-  const bla = result?.checks?.bla
 
   if (isPending) return <Loader />
   return (
@@ -66,6 +115,18 @@ function SingleCheck() {
           hint="Any format: 5551234567, (555) 123-4567, +1 555 123 4567"
         />
         <FeatureChecks features={features} value={value} onChange={setValue} error={fieldErrors.features} />
+        {tcpaTicked && (
+          <Input
+            label="Contact name (optional)"
+            autoComplete="off"
+            maxLength={150}
+            placeholder="John Smith"
+            value={contactName}
+            onChange={(event) => setContactName(event.target.value)}
+            error={fieldErrors.contact_name}
+            hint="TCPA Litigator: leave empty to search by number, or type a name to search by name and number."
+          />
+        )}
         {check.isError && !['invalid_phone'].includes(errorCode) && !Object.keys(fieldErrors).length && (
           <div className="alert alert--error" role="alert">
             {getErrorMessage(check.error)}
@@ -83,37 +144,20 @@ function SingleCheck() {
         ) : (
           <div className="result">
             <p className="result__phone">{result.phone}</p>
+            {result.contact_name && (
+              <p className="result__name text-muted">
+                Searched with the name <strong>{result.contact_name}</strong>
+              </p>
+            )}
             <p>
               <ResultBadge status={result.final_status} />
             </p>
-            {bla && (
-              <dl className="result__list">
-                <div>
-                  <dt>BLA Scrub</dt>
-                  <dd>
-                    <ResultBadge status={bla.status} />
-                  </dd>
-                </div>
-                <div>
-                  <dt>Reason</dt>
-                  <dd>{bla.reason || '—'}</dd>
-                </div>
-                <div>
-                  <dt>Country</dt>
-                  <dd>{bla.country || '—'}</dd>
-                </div>
-                {'from_database' in bla && (
-                  <div>
-                    <dt>Answer from</dt>
-                    <dd>{bla.from_database ? 'Database (free)' : 'BLA API (paid)'}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>Checked</dt>
-                  <dd>{formatDateTime(check.data.job.finished_at)}</dd>
-                </div>
-              </dl>
-            )}
+            {Object.entries(result.checks ?? {}).map(([code, item]) => (
+              <CheckResult key={code} code={code} check={item} />
+            ))}
+            <p className="text-muted text-small result__checked">
+              Checked {formatDateTime(check.data.job.finished_at)}
+            </p>
           </div>
         )}
       </section>
