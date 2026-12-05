@@ -12,6 +12,8 @@ export const PERMISSIONS = Object.freeze({
   BRANCHES_MANAGE: 'branches.manage',
   AUDIT_VIEW: 'audit.view',
   SCRUB_BLA: 'scrub.bla',
+  SCRUB_TCPA: 'scrub.tcpa',
+  SCRUB_TCPA_BLACKLIST: 'scrub.tcpa_blacklist',
   SCRUB_SUPPRESSION: 'scrub.suppression',
   SCRUB_VOIP: 'scrub.voip',
   SCRUB_JOBS_VIEW: 'scrub.jobs.view',
@@ -25,6 +27,8 @@ export const PERMISSIONS = Object.freeze({
 // Scrub feature permissions (one per checkbox). Having ANY of them opens the Scrub page.
 export const SCRUB_FEATURE_PERMISSIONS = Object.freeze([
   PERMISSIONS.SCRUB_BLA,
+  PERMISSIONS.SCRUB_TCPA,
+  PERMISSIONS.SCRUB_TCPA_BLACKLIST,
   PERMISSIONS.SCRUB_SUPPRESSION,
   PERMISSIONS.SCRUB_VOIP,
 ])
@@ -39,7 +43,7 @@ export const CATEGORY_LABELS = Object.freeze({
   audit: 'Audit',
   feature: 'Scrub features',
   scrub: 'Scrub jobs',
-  bla: 'BLA Data Bank',
+  bla: 'BLA Data Bank & API usage',
   company: 'Company',
 })
 
